@@ -526,7 +526,6 @@ jobs:
               private lateinit var msgTv: TextView
               private lateinit var fitBtn: Button
               private lateinit var topBar: LinearLayout
-              private lateinit var overlay: View
               private val modes = intArrayOf(
                   AspectRatioFrameLayout.RESIZE_MODE_FIT,
                   AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
@@ -573,9 +572,8 @@ jobs:
 
               private fun showTopBar() {
                   topBar.visibility = View.VISIBLE
-                  topBar.bringToFront()
                   hideHandler.removeCallbacks(hideRunnable)
-                  hideHandler.postDelayed(hideRunnable, 3000)
+                  hideHandler.postDelayed(hideRunnable, 4000)
               }
 
               override fun onCreate(s: Bundle?) {
@@ -635,9 +633,6 @@ jobs:
                   pv.resizeMode = modes[mode]
                   box.addView(pv, FrameLayout.LayoutParams(mp, mp))
 
-                  overlay = View(this)
-                  overlay.isClickable = true
-                  overlay.isFocusable = true
                   val gestureDetector = GestureDetector(this, object : SimpleOnGestureListener() {
                       override fun onDown(e: MotionEvent): Boolean = true
                       override fun onSingleTapUp(e: MotionEvent): Boolean {
@@ -650,15 +645,22 @@ jobs:
                           return true
                       }
                   })
-                  overlay.setOnTouchListener { _, event ->
+                  pv.setOnTouchListener { _, event ->
                       gestureDetector.onTouchEvent(event)
                       true
                   }
-                  box.addView(overlay, FrameLayout.LayoutParams(mp, mp))
+
+                  msgTv = TextView(this)
+                  msgTv.setTextColor(Color.WHITE)
+                  msgTv.setBackgroundColor(0xCCB3261E.toInt())
+                  msgTv.setPadding(dp(12), dp(8), dp(12), dp(8))
+                  msgTv.visibility = View.GONE
+                  box.addView(msgTv, FrameLayout.LayoutParams(mp, wc, Gravity.BOTTOM))
 
                   topBar = LinearLayout(this)
                   topBar.gravity = Gravity.CENTER_VERTICAL
                   topBar.setBackgroundColor(0x88000000.toInt())
+                  topBar.elevation = 10f
                   topBar.addView(btn("✕") { closePlayer() })
                   titleTv = TextView(this)
                   titleTv.setTextColor(Color.WHITE)
@@ -675,12 +677,6 @@ jobs:
                   topBar.addView(fitBtn)
                   box.addView(topBar, FrameLayout.LayoutParams(mp, wc, Gravity.TOP))
 
-                  msgTv = TextView(this)
-                  msgTv.setTextColor(Color.WHITE)
-                  msgTv.setBackgroundColor(0xCCB3261E.toInt())
-                  msgTv.setPadding(dp(12), dp(8), dp(12), dp(8))
-                  msgTv.visibility = View.GONE
-                  box.addView(msgTv, FrameLayout.LayoutParams(mp, wc, Gravity.BOTTOM))
                   root.addView(box, FrameLayout.LayoutParams(mp, mp))
                   setContentView(root)
 
